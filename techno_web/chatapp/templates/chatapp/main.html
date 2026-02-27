@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <script>              // pour résoudre décallage scroll lors du chargement d'images et envoyement des messages
+        (function () {
+            try {
+            var theme = localStorage.getItem("theme");
+            if (!theme) {
+                theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+                ? "dark" : "light";
+            }
+            if (theme === "dark") document.documentElement.classList.add("dark");
+            else document.documentElement.classList.remove("dark");
+            } catch (e) {}
+        })();
+    </script>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Chat app</title>
+    <link rel="stylesheet" href="{% static 'chatapp/styles2.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="main-page">
+    <!-- En-tête -->
+    <div id="entete">
+        <div id="logout">
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+        <div class="right-header">
+            <button id="theme-btn" type="button" class="theme-btn" aria-label="Toggle dark mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <div id="profile" data-update-url="{% url 'update_username' %}">
+                <i class="fa-solid fa-user"></i>
+                <p id="profile-username">{{ username }}</p>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Section principale -->
+    <div id="main-section">
+        <!-- Liste des salons -->
+        <div id="discussions" class="salons-list">
+            <h3 class="section-title">Salons</h3>
+            <form method="post" class="create-salon-form">
+                {% csrf_token %}
+                <input type="text" placeholder="Nouveau salon" name="salon_name" required class="text-input">
+                <input type="submit" value="➕" name="create_salon" class="btn create-btn">
+            </form>
+            <div id="salons-list" data-username="{{ username }}">
+                {% for salon in salons %}
+                    <a href="{% url 'messagerie' name=username salon_id=salon.id %}" class="salon-item" data-id="{{ salon.id }}">
+                        <p>{{ salon.salon_name }} {% if salon.creator == myuser %}<span style="color: red;">(Owner)</span>{% else %}<span style="color: green;">(Invited)</span>{% endif %}</p>
+                        <p>created at {{ salon.created_at|date:"d/m/Y H:i" }}</p>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Zone des messages -->
+        <div id="messages" class="messages-container">
+            <p class="placeholder-message">Cliquez sur un salon</p>
+        </div>
+    </div>
+    
+    <script src="{% static 'chatapp/script-main.js' %}"></script>
+</body>
+</html>
